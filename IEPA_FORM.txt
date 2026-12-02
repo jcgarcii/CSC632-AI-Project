@@ -1,0 +1,433 @@
+DRAW IllinoisEPA: Illinois Environmental Protection Agency
+DRAW Street: 2520 West Iles Avenue
+DRAW POBox: P.O. Box 19276
+DRAW City: Springfield
+DRAW State: Illinois
+DRAW Zip: 62794-9276
+DRAW Phone: (217) 782-3397
+DRAW Text1: FEE DETERMINATION FOR CONSTRUCTION PERMIT APPLICATION
+DRAW Text1: FOR AGENCY USE ONLY
+FIELD name=ID caption='ID Number:'
+FIELD name=PermitNo caption='Permit #:'
+FIELD name=Complete caption='Complete'
+FIELD name=Incomplete caption='Incomplete'
+FIELD name=CompleteDate caption='Date Complete:'
+FIELD name=CheckNumber caption='Check Number:'
+FIELD name=AccountName caption='Account Name:'
+DRAW Text1: This form is to be used to supply fee information that must accompany all construction permit applications. Thisapplication must include payment in full to be deemed complete. Make check or money order payable to the Illinois Environmental Protection Agency, Division of Air Pollution Control - Permit Section at the above address. Do NOT send cash. Refer to instructions (197-INST) for assistance.
+FIELD name=Button2 caption='Open Instructions'
+SCRIPT <event activity=click> in field Button2:
+app.launchURL("http://www.epa.state.il.us/air/permits/197-fee-instr.pdf", true);
+----
+DRAW Text1: Source Information
+FIELD name=SourceName caption='1. Source Name:'
+FIELD name=ProjectName caption='2. Project Name:'
+FIELD name=SourceID caption='3. Source ID #: (if applicable)'
+FIELD name=ContactName caption='4. Contact Name:'
+FIELD name=ContactPhone caption='5. Contact Phone #:'
+DRAW Text1: Fee Determination
+DRAW Text1: 6. The boxes below are automatically calculated.
+FIELD name=Subtotal1 caption='Section 1 Subtotal'
+SCRIPT <calculate activity=None> in field Subtotal1:
+this.rawValue = Section7Subtotal.rawValue
+----
+DRAW Text1: +
+FIELD name=Subtotal2 caption='Section 2, 3 or 4 Subtotal'
+SCRIPT <calculate activity=None> in field Subtotal2:
+if (form1.Page1.Section8Subtotal.rawValue > 1 && form1.Page2.Section3SubTotal.rawValue < 1 && form1.Page2.Section4SubTotal.rawValue < 1)
+{
+	this.rawValue = form1.Page1.Section8Subtotal.rawValue;
+}
+else if (form1.Page2.Section3SubTotal.rawValue > 1 && form1.Page1.Section8Subtotal.rawValue < 1 && form1.Page2.Section4SubTotal.rawValue < 1)
+{
+	this.rawValue = form1.Page2.Section3SubTotal.rawValue;
+}
+else if (form1.Page2.Section4SubTotal.rawValue > 1 && form1.Page1.Section8Subtotal.rawValue < 1 && form1.Page2.Section3SubTotal.rawValue < 1)
+{
+	this.rawValue = form1.Page2.Section4SubTotal.rawValue;
+}
+else {
+	this.rawValue = 0;
+}
+----
+DRAW Text1: =
+FIELD name=GrandTotal caption='Grand Total'
+SCRIPT <calculate activity=None> in field GrandTotal:
+var gnd = form1.Page1.GrandTotal
+var sub1 = form1.Page1.Subtotal1 
+var sub2 = form1.Page1.Subtotal2
+
+gnd.rawValue = sub1.rawValue + sub2.rawValue;
+----
+DRAW Text1: Section 1: Status of Source/Purpose of Submittal
+DRAW Text1: 7. Your application will fall under only one of the following five categories described below. Check the box that applies. Proceed to applicable sections.
+DRAW Text1: For purposes of this form:
+DRAW Text1: • Major Source is a source that is required to obtain a CAAPP permit.
+DRAW Text1: • Synthetic Minor Source is a source that has taken limits on potential to emit in a permit to avoid CAAPP permit requirements (e.g.,FESOP).
+DRAW Text1: • Non-Major Source is a source that is not a major or synthetic minor source.
+FIELD name=Category1 caption=''
+SCRIPT <event activity=change> in field Category1:
+if (this.rawValue == 1)
+{
+	Category2.rawValue = 0;
+	Category3.rawValue = 0;
+	Category4.rawValue = 0;
+	Category5.rawValue = 0;
+	Section7Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Existing source without status change or with status change from synthetic minor to major source or vice versa. Proceed to Section 2.
+FIELD name=Category2 caption=''
+SCRIPT <event activity=change> in field Category2:
+if (this.rawValue == 1)
+{
+	Category1.rawValue = 0;
+	Category3.rawValue = 0;
+	Category4.rawValue = 0;
+	Category5.rawValue = 0;
+	Section7Subtotal.rawValue = "5000";
+}
+else {
+	Section7Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Existing non-major source that will become synthetic minor to major source. Proceed to Section 4.
+FIELD name=Category3 caption=''
+SCRIPT <event activity=change> in field Category3:
+if (this.rawValue == 1)
+{
+	Category1.rawValue = 0;
+	Category2.rawValue = 0;
+	Category4.rawValue = 0;
+	Category5.rawValue = 0;
+	Section7Subtotal.rawValue = "5000";
+}
+else {
+	Section7Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: New major or synthetic minor source. Proceed to Section 4.
+FIELD name=Category4 caption=''
+SCRIPT <event activity=change> in field Category4:
+if (this.rawValue == 1)
+{
+	Category1.rawValue = 0;
+	Category2.rawValue = 0;
+	Category3.rawValue = 0;
+	Category5.rawValue = 0;
+	Section7Subtotal.rawValue = "500";
+}
+else {
+	Section7Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: New non-major source. Proceed to Section 3.
+FIELD name=Category5 caption=''
+SCRIPT <event activity=change> in field Category5:
+if (this.rawValue == 1)
+{
+	Category1.rawValue = 0;
+	Category2.rawValue = 0;
+	Category3.rawValue = 0;
+	Category4.rawValue = 0;
+	Section7Subtotal.rawValue = "0";
+}
+----
+DRAW Text1: AGENCY ERROR. If this is a timely request to correct an issued permit that involves only an agency error and if the request is received within the deadline for a permit appeal to the Pollution Control Board. Skip Sections 2, 3 and 4. Proceed directly to Section 5.
+FIELD name=Section7Subtotal caption='Section 1 Subtotal'
+DRAW Text1: This agency is authorized to require and you must disclose this information under 415 ILCS 5/39. Failure to do so could result in the application being denied and penalties under 415 ILCS 5 ET SEQ. It is not necessary to use this form in providing this information. Thisform has been approved by the forms management center.
+DRAW Text1: Section 2: Special Case Filing Fee
+DRAW Text1: 8. Filing Fee. If the application only addresses one or more of the following, check the appropriate boxes, skip Sections 3 and 4 and proceed directly to Section 5. Otherwise, proceed to Section 3 or 4 as appropriate.
+FIELD name=FileFee1 caption=''
+SCRIPT <event activity=change> in field FileFee1:
+if (this.rawValue == 1 || FileFee2.rawValue == 1 || FileFee3.rawValue == 1 || FileFee4.rawValue == 1 || FileFee5.rawValue == 1)
+{	
+	form1.Page1.Section8Subtotal.rawValue = 500;
+}
+else
+{
+	form1.Page1.Section8Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Addition or replacement of control devices on permitted units.
+FIELD name=FileFee2 caption=''
+SCRIPT <event activity=change> in field FileFee2:
+if (this.rawValue == 1 || FileFee1.rawValue == 1 || FileFee3.rawValue == 1 || FileFee4.rawValue == 1 || FileFee5.rawValue == 1)
+{	
+	form1.Page1.Section8Subtotal.rawValue = 500;
+}
+else
+{
+	form1.Page1.Section8Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Pilot projects/trial burns by a permitted unit
+FIELD name=FileFee3 caption=''
+SCRIPT <event activity=change> in field FileFee3:
+if (this.rawValue == 1 || FileFee1.rawValue == 1 || FileFee2.rawValue == 1 || FileFee4.rawValue == 1 || FileFee5.rawValue == 1)
+{	
+	form1.Page1.Section8Subtotal.rawValue = 500;
+}
+else
+{
+	form1.Page1.Section8Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Land remediation projects
+FIELD name=FileFee4 caption=''
+SCRIPT <event activity=change> in field FileFee4:
+if (this.rawValue == 1 || FileFee1.rawValue == 1 || FileFee2.rawValue == 1 || FileFee3.rawValue == 1 || FileFee5.rawValue == 1)
+{	
+	form1.Page1.Section8Subtotal.rawValue = 500;
+}
+else
+{
+	form1.Page1.Section8Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Revisions related to methodology or timing for emission testing
+FIELD name=FileFee5 caption=''
+SCRIPT <event activity=change> in field FileFee5:
+if (this.rawValue == 1 || FileFee1.rawValue == 1 || FileFee2.rawValue == 1 || FileFee3.rawValue == 1 || FileFee4.rawValue == 1)
+{	
+	form1.Page1.Section8Subtotal.rawValue = 500;
+}
+else
+{
+	form1.Page1.Section8Subtotal.rawValue = 0;
+}
+----
+DRAW Text1: Minor administrative-type change to a permit
+DRAW Text1: IL 532-2776 197-FEE Rev. 1/2025
+FIELD name=AppPage1 caption='Application Page'
+FIELD name=CurrentPage caption='Text Field'
+SCRIPT <event activity=ready> in field CurrentPage:
+this.rawValue = xfa.layout.page(this);
+----
+FIELD name=PageCount caption='Text Field'
+SCRIPT <event activity=ready> in field PageCount:
+this.rawValue = xfa.layout.pageCount();
+----
+DRAW Pages: Page of
+FIELD name=Section8Subtotal caption=''
+SCRIPT <calculate activity=None> in field Section8Subtotal:
+//var s234 = form1.Page1.Subtotal2
+//var s8s = form1.Page1.Section8Subtotal
+//s234.rawValue = s8s.rawValue;
+----
+DRAW Text1: Section 3: Fees for Current or Projected Non-Major Sources
+DRAW Text1: 9.
+FIELD name=Section3C9 caption=''
+SCRIPT <event activity=change> in field Section3C9:
+if (this.rawValue == 1)
+{
+	Section3Fee9.rawValue = 500;
+}
+else
+{
+	Section3Fee9.rawValue = 0;
+}
+----
+DRAW Text1: This application consists of a single new emission unit or no more than two modified emission units. ($500 fee)
+FIELD name=Section3Fee9 caption='9.'
+DRAW Text1: 10.
+FIELD name=Section3C10 caption=''
+SCRIPT <event activity=change> in field Section3C10:
+if (this.rawValue == 1)
+{
+	form1.Page2.Section3Fee10.rawValue = 1000;
+	FileFee1.presence = "invisible"
+	FileFee2.presence = "invisible"
+	FileFee3.presence = "invisible"
+	FileFee4.presence = "invisible"
+	FileFee5.presence = "invisible"
+}
+else
+{
+	form1.Page2.Section3Fee10.rawValue = 0;
+	FileFee1.presence = "visible"
+	FileFee2.presence = "visible"
+	FileFee3.presence = "visible"
+	FileFee4.presence = "visible"
+	FileFee5.presence = "visible"
+}
+----
+DRAW Text1: This application consists of more than one new emission unit or more than two modified units. ($1,000 fee)
+FIELD name=Section3Fee10 caption='10.'
+DRAW Text1: 11.
+FIELD name=Section3C11 caption=''
+SCRIPT <event activity=change> in field Section3C11:
+if (this.rawValue == 1)
+{
+	form1.Page2.Section3Fee11.rawValue = 15000;
+	FileFee1.presence = "invisible"
+	FileFee2.presence = "invisible"
+	FileFee3.presence = "invisible"
+	FileFee4.presence = "invisible"
+	FileFee5.presence = "invisible"
+}
+else
+{
+	form1.Page2.Section3Fee11.rawValue = 0;
+	FileFee1.presence = "visible"
+	FileFee2.presence = "visible"
+	FileFee3.presence = "visible"
+	FileFee4.presence = "visible"
+	FileFee5.presence = "visible"
+}
+----
+DRAW Text1: This application consists of a new source or emission unit subject to Section 39.2 of the Act (i.e., Local Siting Review); a commercial incinerator or a municipal waste, hazardous waste, or waste tire incinerator; a commercial power generator; or an emission unit designated as a complex source by agency rulemaking. ($15,000 fee)
+FIELD name=Section3Fee11 caption='11.'
+DRAW Text1: 12.
+FIELD name=Section3C12 caption=''
+SCRIPT <event activity=change> in field Section3C12:
+if (this.rawValue == 1)
+{
+	form1.Page2.Section3Fee12.rawValue = 10000;
+	FileFee1.presence = "invisible"
+	FileFee2.presence = "invisible"
+	FileFee3.presence = "invisible"
+	FileFee4.presence = "invisible"
+	FileFee5.presence = "invisible"
+}
+else
+{
+	form1.Page2.Section3Fee12.rawValue = 0;
+	FileFee1.presence = "visible"
+	FileFee2.presence = "visible"
+	FileFee3.presence = "visible"
+	FileFee4.presence = "visible"
+	FileFee5.presence = "visible"
+}
+----
+DRAW Text1: A public hearing is held (see instructions). ($10,000 fee)
+FIELD name=Section3Fee12 caption='12.'
+DRAW Text1: 13.
+DRAW Text1: Section 3 subtotal. (lines 9 through 12 - entered on page 1)
+FIELD name=Section3SubTotal caption='13.'
+SCRIPT <calculate activity=None> in field Section3SubTotal:
+var s3sub = form1.Page2.Section3SubTotal
+var s39 = form1.Page2.Section3Fee9
+var s310 = form1.Page2.Section3Fee10 
+var s311 = form1.Page2.Section3Fee11
+var s312 = form1.Page2.Section3Fee12
+var s234 = form1.Page1.Subtotal2
+
+s3sub.rawValue = s39.rawValue + s310.rawValue + s311.rawValue + s312.rawValue;
+s234.rawValue = s3sub.rawValue;
+----
+DRAW Text1: Section 4: Fees for Current or Projected Major or Synthetic Minor Sources
+DRAW Text1: Application contains modified emission units only
+DRAW Text1: 14. For the first modified emission unit, enter $2,000.
+FIELD name=FirstUnit caption='14.'
+DRAW Text1: 15. Number of additional modified emission units = x $1,000.
+FIELD name=ModifiedUnits caption=''
+FIELD name=AdditionalUnits caption='15.'
+SCRIPT <calculate activity=None> in field AdditionalUnits:
+form1.Page2.ModifiedUnits.rawValue * 1000;
+----
+DRAW Text1: 16. Line 14 plus line 15, or $5,000, whichever is less.
+FIELD name=Line16SubTotal caption='16.'
+SCRIPT <calculate activity=None> in field Line16SubTotal:
+var fu = form1.Page2.FirstUnit
+var au = form1.Page2.AdditionalUnits
+if (form1.Page2.AdditionalUnits.rawValue < 3000)
+{ 
+	this.rawValue = (fu.rawValue + au.rawValue);
+}
+else {
+	this.rawValue = 5000;
+}
+----
+DRAW Text1: Application contains new and/or modified emission units
+DRAW Text1: 17. For the first new emission unit, enter $4,000.
+FIELD name=FirstNewUnit caption='17.'
+DRAW Text1: 18. Number of additional new and/or modified emission units = x $1,000.
+FIELD name=ModifiedNewUnits caption=''
+FIELD name=AdditionalNewUnits caption='18.'
+SCRIPT <calculate activity=None> in field AdditionalNewUnits:
+form1.Page2.ModifiedNewUnits.rawValue * 1000;
+----
+DRAW Text1: 19. Line 17 plus line 18, or $10,000, whichever is less.
+FIELD name=Line19SubTotal caption='19.'
+SCRIPT <calculate activity=None> in field Line19SubTotal:
+var fu = form1.Page2.FirstNewUnit
+var au = form1.Page2.AdditionalNewUnits
+if (form1.Page2.AdditionalNewUnits.rawValue < 6000)
+{ 
+	this.rawValue = (fu.rawValue + au.rawValue);
+}
+else {
+	this.rawValue = 10000;
+}
+----
+DRAW Text1: Application contains netting exercise
+DRAW Text1: 20. Number of individual pollutants that rely on a netting exercise or contemporaneous emissions decrease to avoid application of PSD or nonattainment area NSR = x $3,000.
+FIELD name=Pollutants caption=''
+FIELD name=PollutantSubTotal caption='20.'
+SCRIPT <calculate activity=None> in field PollutantSubTotal:
+var pol = form1.Page2.Pollutants
+this.rawValue = pol.rawValue * 3000;
+----
+DRAW Text1: Additional SupplementalFees
+DRAW Text1: 21. If the new source or emission unit is subject to Section 39.2 of the Act (i.e. siting); a commercial incinerator or other municipal waste, hazardous waste, or waste tire incinerator; a commercial power generator; or one or more other emission units designated as a complex source by Agency rulemaking, enter $25,000.
+FIELD name=Line21 caption='21.'
+DRAW Text1: 22. If the source is a new major source subject to PSD, enter $12,000.
+FIELD name=Line22 caption='22.'
+DRAW Text1: 23. If the project is a major modification subject to PSD, enter $6,000.
+FIELD name=Line23 caption='23.'
+DRAW Text1: 24. If this is a new major source subject to nonattainment area (NAA) NSR, enter $20,000.
+FIELD name=Line24 caption='24.'
+DRAW Text1: 25. If this is a major modification subject to NAA NSR, enter $12,000.
+FIELD name=Line25 caption='25.'
+DRAW Text1: 26. If the application involves a determination of MACT for a pollutant and the project is not subject to BACT or LAER for the related pollutant under PSD or NSR (e.g., VOM for organic HAP), enter $5,000 per unit for which a determination is requested or otherwise required. x $5,000.
+FIELD name=MACT caption=''
+FIELD name=Line26 caption='26.'
+SCRIPT <calculate activity=None> in field Line26:
+var ma = form1.Page2.MACT
+var li26 = form1.Page2.Line26
+li26.rawValue = ma.rawValue * 5000;
+----
+DRAW Text1: 27. If a public hearing is held (see instructions), enter $10,000.
+FIELD name=Line27 caption='27.'
+DRAW Text1: 28. Section 4 subtotal (line 16 and lines 19 through 28) to be entered on page1
+FIELD name=Section4SubTotal caption='28.'
+SCRIPT <calculate activity=None> in field Section4SubTotal:
+var s234 = form1.Page1.Subtotal2
+var l16  = form1.Page2.Line16SubTotal
+var l19  = form1.Page2.Line19SubTotal
+var pst  = form1.Page2.PollutantSubTotal
+var l21  = form1.Page2.Line21
+var l22  = form1.Page2.Line22
+var l23  = form1.Page2.Line23
+var l24  = form1.Page2.Line24
+var l25  = form1.Page2.Line25
+var l26  = form1.Page2.Line26
+var l27  = form1.Page2.Line27
+var s4s  = form1.Page2.Section4SubTotal
+
+s4s.rawValue = l16.rawValue + l19.rawValue + pst.rawValue + l21.rawValue + l22.rawValue + l23.rawValue + l24.rawValue + l25.rawValue + l26.rawValue + l27.rawValue; 
+//s234.rawValue = s4s.rawValue;
+----
+DRAW Text1: Section 5: Certification
+DRAW Text1: NOTE: Applications without a signed certification will be deemed incomplete.
+DRAW Text1: 29. I certify under penalty of law that, based on information and belief formed after reasonable inquiry, the information contained in this fee application form is true, accurate and complete.
+DRAW Text1: by:
+FIELD name=Signature caption=''
+DRAW Text1: Signature
+FIELD name=SigTitle caption=''
+DRAW Text1: Title of Signatory
+FIELD name=TypedName caption=''
+DRAW Text1: Typed or Printed Name of Signatory
+FIELD name=DateTimeField1 caption='Date'
+DRAW Text1: 197-FEE
+FIELD name=AppPage2 caption='Application Page'
+DRAW Pages: Page of
+FIELD name=CurrentPage caption='Text Field'
+SCRIPT <event activity=ready> in field CurrentPage:
+this.rawValue = xfa.layout.page(this);
+----
+FIELD name=PageCount caption='Text Field'
+SCRIPT <event activity=ready> in field PageCount:
+this.rawValue = xfa.layout.pageCount();
+----
