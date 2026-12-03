@@ -1,0 +1,460 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Structured General Purpose Assignment
+% LaTeX Template
+%
+% This template has been downloaded from:
+% http://www.latextemplates.com
+%
+% Original author:
+% Ted Pavlic (http://www.tedpavlic.com)
+%
+% Adapted for: CSC 632 Final Project (Option 7)
+% Changes: removed lipsum/example figure, added logic/listing packages,
+% replaced problem sections with project sections, trimmed header.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass{article}
+
+\usepackage{fancyhdr} % Required for custom headers
+\usepackage{lastpage} % Required to determine the last page for the footer
+\usepackage{extramarks} % Required for headers and footers
+\usepackage{graphicx} % Required to insert images
+\usepackage{amsmath, amssymb} % Logic and math notation
+\usepackage{booktabs} % Clean tables
+\usepackage{longtable} % Tables that break across pages
+\usepackage{listings} % Code listings (Horn clauses / Prolog)
+
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, breaklines=true}
+
+% Margins
+\topmargin=-0.45in
+\evensidemargin=0in
+\oddsidemargin=0in
+\textwidth=6.5in
+\textheight=9.0in
+\headsep=0.25in
+
+\linespread{1.1} % Line spacing
+
+% Set up the header and footer
+\pagestyle{fancy}
+\lhead{\hmwkAuthorName} % Top left header
+\chead{\hmwkClass: \hmwkTitle} % Top center header
+\rhead{\firstxmark} % Top right header
+\lfoot{\lastxmark} % Bottom left footer
+\cfoot{} % Bottom center footer
+\rfoot{Page\ \thepage\ of\ \pageref{LastPage}} % Bottom right footer
+\renewcommand\headrulewidth{0.4pt} % Size of the header rule
+\renewcommand\footrulewidth{0.4pt} % Size of the footer rule
+
+\setlength\parindent{0pt} % Removes all indentation from paragraphs
+\setlength\headheight{14pt} % Avoids fancyhdr height warning
+
+%----------------------------------------------------------------------------------------
+%	DOCUMENT STRUCTURE COMMANDS
+%	Skip this unless you know what you're doing
+%----------------------------------------------------------------------------------------
+
+% Header and footer for when a page split occurs within a problem environment
+\newcommand{\enterProblemHeader}[1]{
+\nobreak\extramarks{#1}{#1 continued on next page\ldots}\nobreak
+\nobreak\extramarks{#1 (continued)}{#1 continued on next page\ldots}\nobreak
+}
+
+% Header and footer for when a page split occurs between problem environments
+\newcommand{\exitProblemHeader}[1]{
+\nobreak\extramarks{#1 (continued)}{#1 continued on next page\ldots}\nobreak
+\nobreak\extramarks{#1}{}\nobreak
+}
+
+\setcounter{secnumdepth}{0} % Removes default section numbers
+\newcounter{homeworkProblemCounter} % Creates a counter to keep track of the number of problems
+
+\newcommand{\homeworkProblemName}{}
+\newenvironment{homeworkProblem}[1][Problem \arabic{homeworkProblemCounter}]{ % Makes a new environment called homeworkProblem which takes 1 argument (custom name) but the default is "Problem #"
+\stepcounter{homeworkProblemCounter} % Increase counter for number of problems
+\renewcommand{\homeworkProblemName}{#1} % Assign \homeworkProblemName the name of the problem
+\section{\homeworkProblemName} % Make a section in the document with the custom problem count
+\enterProblemHeader{\homeworkProblemName} % Header and footer within the environment
+}{
+\exitProblemHeader{\homeworkProblemName} % Header and footer after the environment
+}
+
+\newcommand{\problemAnswer}[1]{ % Defines the problem answer command with the content as the only argument
+\noindent\framebox[\columnwidth][c]{\begin{minipage}{0.98\columnwidth}#1\end{minipage}} % Makes the box around the problem answer and puts the content inside
+}
+
+\newcommand{\homeworkSectionName}{}
+\newenvironment{homeworkSection}[1]{ % New environment for sections within homework problems, takes 1 argument - the name of the section
+\renewcommand{\homeworkSectionName}{#1} % Assign \homeworkSectionName to the name of the section from the environment argument
+\subsection{\homeworkSectionName} % Make a subsection with the custom name of the subsection
+\enterProblemHeader{\homeworkProblemName\ [\homeworkSectionName]} % Header and footer within the environment
+}{
+\enterProblemHeader{\homeworkProblemName} % Header and footer after the environment
+}
+
+%----------------------------------------------------------------------------------------
+%	NAME AND CLASS SECTION
+%----------------------------------------------------------------------------------------
+
+\newcommand{\hmwkTitle}{using a Knowledge-Based Agent} % Document title
+\newcommand{\hmwkSubtitle}{Illinois EPA Construction Permit Fee Determination using a Knowledge-Based Agent} % Subtitle
+\newcommand{\hmwkClass}{Pay Here} % Course
+\newcommand{\hmwkAuthorName}{Jose Carlos Garcia-Alvarado} % Your name
+
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\title{
+\vspace{1in}
+\textmd{\textbf{\hmwkClass}}\\
+\normalsize\vspace{0.1in}\small{\hmwkSubtitle}\\
+\vspace{0.1in}\large{\textit{CSC 632 Final Project (Option 7): Formulation and Rule Map}}
+\vspace{1in}
+}
+
+\author{\textbf{\hmwkAuthorName}}
+\date{\today} % Insert date here if you want it to appear below your name
+
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+\maketitle
+
+%----------------------------------------------------------------------------------------
+%	TABLE OF CONTENTS (uncomment for a longer document)
+%----------------------------------------------------------------------------------------
+
+%\setcounter{tocdepth}{1}
+%\newpage
+%\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------------------------
+%	SECTION 1: PROBLEM AND SOURCES
+%----------------------------------------------------------------------------------------
+
+\begin{homeworkProblem}[1. Problem and Sources]
+
+The Illinois Environmental Protection Agency (Illinois EPA) uses fee determination sheets for facilities to calculate how much a new construction project is going to cost the facility, including supplemental fees if new equipment will take the facility's emissions above a major threshold. 
+
+\begin{homeworkSection}{Why fee determination is inconsistent}
+
+The form is only as accurate as the person filling it out, whether a facility or an engineer. In the compliance unit, we are constantly enforcing avoided construction fees when a facility proceeded with a construction project without an appropriate permit. As this occurs, the facility reports what it believes the avoided fees are, likewise the compliance unit also checks in with the permitting section to check if the estimated amount is correct. This process is relatively straight forward when there is one or two units being constructed, however, when nuance is introduced (edge cases), that is when the numbers diverge. 
+
+\end{homeworkSection}
+
+\end{homeworkProblem}
+
+%----------------------------------------------------------------------------------------
+%	SECTION 2: INPUTS AND RULE MAP
+%----------------------------------------------------------------------------------------
+
+\begin{homeworkProblem}[2. Inputs and Rule Map]
+
+\begin{homeworkSection}{Inputs}
+
+{\small
+\begin{longtable}{@{}p{1.4in}p{0.8in}p{1.85in}p{1.85in}@{}}
+\toprule
+\textbf{Predicate} & \textbf{Arguments} & \textbf{Values} & \textbf{Explanation} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Predicate} & \textbf{Arguments} & \textbf{Values} & \textbf{Explanation} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+
+\texttt{applicant\_status(A, S)} & \texttt{A}, \texttt{S} & \texttt{S} $\in$ \{\texttt{existing}, 
+\texttt{existing\_to\_major}, \texttt{new\_major}, \texttt{new\_minor}, \texttt{correction}\} & Application \texttt{A} falls under Section 1 category \texttt{S} \\
+\addlinespace
+
+\texttt{class(A, C)} & \texttt{A} \texttt{C} & \texttt{C} $\in$ \{\texttt{major}, \texttt{minor}\} & Application \texttt{A} involves an existing facility of Class \texttt{C}, which describes what category of facility an existing applicant \\
+\addlinespace
+
+\texttt{new\_units(A, N)} & \texttt{A}, \texttt{N} & integer $N \geq 0$ & Application \texttt{A} proposes \texttt{N} new emission units \\
+\addlinespace
+
+\texttt{mod\_units(A, N)} & \texttt{A}, \texttt{N} & integer $N \geq 0$ & Application \texttt{A} proposes modifying \texttt{N} existing  emission units \\
+\addlinespace
+
+\texttt{net\_pollutants(A, P)} & \texttt{A}, \texttt{P} & integer $P \geq 0$ & Application \texttt{A} proposes contemporaneously decreasing ("netting") for \texttt{P} criteria pollutants to curtail PSD or NSR (rigorous emission limit permitting exercises) \\
+\addlinespace
+
+\texttt{mact\_units(A, N)} & \texttt{A}, \texttt{N} & integer $N \geq 0$ & Application \texttt{A} proposes the construction of \texttt{N} new emission units for which a MACT determination is required or requested \\
+\addlinespace
+
+\texttt{permit\_activities(A, K)} & \texttt{A}, \texttt{K} & \texttt{K} $\in$ \{\texttt{control\_device}, \texttt{pilot\_project}, \texttt{test\_revision}, \texttt{land\_remediation}, \texttt{administrative}, \texttt{other}\} & Application \texttt{A} involves performing a specified permitting activity \texttt{K}, which indicates a lowered filing fee  \\
+\addlinespace
+
+\texttt{additional\_review(A, T)} & \texttt{A},  \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} involve an emission unit that requires siting review or a commercial, municipal, hazardous, waste-tire incinerator or involves commercial power generation? \texttt{T} \\
+\addlinespace
+
+\texttt{complex\_facility(A, T)} & \texttt{A},  \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} involve a facility previously deemed "complex" by the agency? \texttt{T} \\
+\addlinespace
+
+\texttt{ new\_psd(A, T)} & \texttt{A}, \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} propose a new major construction project subject to PSD requirements? \texttt{T} \\
+\addlinespace
+
+\texttt{ mod\_psd(A, T)} & \texttt{A}, \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} propose a major modification of a facility subject to PSD requirements? \texttt{T} \\
+\addlinespace
+
+\texttt{ new\_nsr(A, T)} & \texttt{A}, \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} propose a new major construction project located in a non-attainment area, subject to NSR regulations? \texttt{T} \\
+\addlinespace
+
+\texttt{ mod\_nsr(A, T)} & \texttt{A}, \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} propose a major modification of emission units located a facility subject to NSR requirements in a non-attainment area? \texttt{T} \\
+\addlinespace
+
+\texttt{ public(A, T)} & \texttt{A}, \texttt{T} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Does application \texttt{A} require a public hearing period? \texttt{T} \\
+\addlinespace
+
+
+\end{longtable}
+}
+
+\end{homeworkSection}
+
+\begin{homeworkSection}{3. Rule map}
+{\small
+\begin{longtable}{@{}p{0.5in}p{3.1in}p{1.2in}p{1.0in}@{}}
+\toprule
+\textbf{ID} & \textbf{Condition} & \textbf{Fee} & \textbf{Source} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Condition} & \textbf{Fee} & \textbf{Source} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+
+\multicolumn{4}{@{}l}{\textit{Entry fee (based on application status)}} \\
+\addlinespace
+E1 & existing & \$0 & F, W \\
+E2 & existing\_to\_major & \$5,000 & F \\
+E3 & new\_major & \$5,000 & F, W \\
+E4 & new\_minor & \$500 & F, W \\
+E5 & correction (by agency) & \$0 & F, W \\
+\midrule
+
+\multicolumn{4}{@{}l}{\textit{Filing-fee-only override}} \\
+\addlinespace
+F1 & \texttt{permit\_activities(A, K)}: at least one \texttt{K}, and none is \texttt{other} & \$500 & F, W \\
+\midrule
+
+\multicolumn{4}{@{}l}{\textit{Minor schedule}} \\
+\addlinespace
+N1 & \texttt{new\_units(A, N)}, \texttt{mod\_units(A, M)}: ($N \leq 1$ and $M \leq 1$) or ($N = 0$ and $M \leq 2$) & \$500 & F, W \\
+N2 & \texttt{new\_units(A, N)}, \texttt{mod\_units(A, M)}: $N > 1$ or $N + M > 2$ & \$1,000 & F, W (A) \\
+\midrule
+
+\multicolumn{4}{@{}l}{\textit{Minor schedule: supplemental fees}} \\
+\addlinespace
+SN1 & \texttt{additional\_review(A, T)}, \texttt{complex\_facility(A, N)}: ($T$) or ($N$) & \$15,000 & F, W \\
+SN2 & \texttt{public(A, T)}: ($if(T)$) & \$10,000 & F, W \\
+\midrule
+
+\multicolumn{4}{@{}l}{\textit{Major / Synthetic Minor schedule: base fee}} \\
+\addlinespace
+M1 & \texttt{new\_units(A, N)}, \texttt{mod\_units(A, M)}: ($N = 0$) and ($M \geq 1$) & $\min(\$2{,}000 + \$1{,}000 \times (M - 1),\ \$5{,}000)$ & F, W \\
+M2 & \texttt{new\_units(A, N)}, \texttt{mod\_units(A, M)}: ($N \geq 1$) & $\min(\$4{,}000 + \$1{,}000 \times (N + M - 1),\ \$10{,}000)$ & F, W \\
+\midrule
+
+\multicolumn{4}{@{}l}{\textit{Major / Synthetic Minor schedule: supplemental fees}} \\
+\addlinespace
+MS1 & \texttt{net\_pollutants(A , P)} & ($\$3,000 \times \texttt{P}$) & F, W \\
+MS2 & \texttt{additional\_review(A, T1)}, \texttt{complex\_facility(A, T2)}: ($T1$) or ($T2$)  & \$25,000 & F, W \\
+MS3 & \texttt{new\_psd(A, T): ($T$)} & \$12,000 & F, W  \\
+MS4 & \texttt{mod\_psd(A, T): ($T$)} & \$6,000 & F, W  \\
+MS5 & \texttt{new\_nsr(A, T): ($T$)} & \$20,000 & F, W \\
+MS6 & \texttt{mod\_nsr(A, T): ($T$)} & \$12,000 & F, W  \\
+MS7 & \texttt{mact\_units(A , N)} & ($\$5,000 \times \texttt{N}$) & F, W  \\
+MS8 & \texttt{public(A, T)}: ($if(T)$) & \$10,000 & F, W \\
+\end{longtable}
+}
+\end{homeworkSection}
+
+\end{homeworkProblem}
+
+%----------------------------------------------------------------------------------------
+%	SECTION 3: FIRST-ORDER LOGIC FORMULATION
+%----------------------------------------------------------------------------------------
+
+\begin{homeworkProblem}[3. First-Order Logic Formulation]
+
+\textbf{Background.} The following two rules are not expressed as Horn clauses because they rely on features pure Horn logic lacks. The filing-fee-only rule uses a biconditional and a negated condition. The capped base fee uses arithmetic and a $\min$ function that FOL does not define. Section 4 implements them with negation as failure and Prolog's built-in arithmetic. 
+
+\textbf{Notation.} A clause $B_1 \land B_2 \rightarrow H$ reads ``if $B_1$ and $B_2$ then $H$.'' Each Horn clause is a FOL sentence with all variables universally quantified, so FOL is written separately only where the formulation differs. $\neg$ denotes negation as failure.
+
+\begin{homeworkSection}{Filing-fee-only (the ``only'' rule)}
+An application is filing-fee-only exactly when it has at least one permit
+activity and none of its activities is \textit{other}.
+\[
+  \forall A\;\Big( \mathit{filing\_only}(A) \leftrightarrow
+  \big(\exists K\; \mathit{permit\_activities}(A, K)\big) \land
+  \neg\,\mathit{permit\_activities}(A, \mathit{other}) \Big)
+\]
+\end{homeworkSection}
+
+\begin{homeworkSection}{Capped base fee}
+For every application on the Major schedule with no new units and at least one
+modified unit, the base fee is the smaller of $\$2,000 + \$1,000(M-1)$ and the
+$\$5,000$ cap.
+\[
+  \forall A\,\forall M\;\Big( \mathit{schedule}(A, \mathit{major}) \land
+  \mathit{new\_units}(A, 0) \land \mathit{mod\_units}(A, M) \land M \geq 1
+  \rightarrow \mathit{base\_fee}\big(A,\ \min(2000 + 1000(M-1),\ 5000)\big) \Big)
+\]
+\end{homeworkSection}
+
+\end{homeworkProblem}
+
+%----------------------------------------------------------------------------------------
+%	SECTION 4: HORN CLAUSES
+%----------------------------------------------------------------------------------------
+
+\begin{homeworkProblem}[Horn Clauses]
+
+{\raggedright Clause IDs match the rule map. Derived predicates (names you choose): \texttt{schedule}, \texttt{entry\_fee}, \texttt{filing\_only}, \texttt{small}, \texttt{other}, \texttt{base\_fee}, \texttt{supp\_fee}, \texttt{total\_fee}.\par}
+
+{\small
+\begin{longtable}{@{}p{0.55in}p{4.15in}p{1.3in}@{}}
+\toprule
+\textbf{ID} & \textbf{Horn clause} & \textbf{Implements} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Horn clause} & \textbf{Implements} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\textit{Routing: which schedule applies}} \\
+\addlinespace
+R1 & $\mathit{applicant\_status}(A, \mathit{existing\_to\_major}) \rightarrow \mathit{schedule}(A, \mathit{major})$ & routing \\
+R2 & $\mathit{applicant\_status}(A, \mathit{new\_major}) \rightarrow \mathit{schedule}(A, \mathit{major})$ & routing \\
+R3 & $\mathit{applicant\_status}(A, \mathit{existing}) \land \mathit{class}(A, \mathit{minor}) \rightarrow \mathit{schedule}(A, \mathit{minor})$ & routing \\
+R4 & $\mathit{applicant\_status}(A, \mathit{existing}) \land \mathit{class}(A, \mathit{major}) \rightarrow \mathit{schedule}(A, \mathit{major})$ & routing \\
+R5 & $\mathit{applicant\_status}(A, \mathit{new\_minor}) \rightarrow \mathit{schedule}(A, \mathit{minor})$ & routing \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Entry fee}} \\
+\addlinespace
+E1 & $\mathit{applicant\_status}(A, \mathit{existing}) \rightarrow \mathit{entry\_fee}(A, 0)$ & E1 \\
+E2 & $\mathit{applicant\_status}(A, \mathit{existing\_to\_major}) \rightarrow \mathit{entry\_fee}(A, 5000)$ & E2 \\
+E3 & $\mathit{applicant\_status}(A, \mathit{new\_major}) \rightarrow \mathit{entry\_fee}(A, 5000)$ & E3 \\
+E4 & $\mathit{applicant\_status}(A, \mathit{new\_minor}) \rightarrow \mathit{entry\_fee}(A, 500)$ & E4 \\
+E5 & $\mathit{applicant\_status}(A, \mathit{correction}) \rightarrow \mathit{entry\_fee}(A, 0)$ & E5 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Filing-fee-only override}} \\
+\addlinespace
+F0a & $\mathit{qualifying\_activity}(\mathit{control\_device})$ & F1 \\
+F0b & $\mathit{qualifying\_activity}(\mathit{pilot\_project})$ & F1 \\
+F0c & $\mathit{qualifying\_activity}(\mathit{test\_revision})$ & F1 \\
+F0d & $\mathit{qualifying\_activity}(\mathit{land\_remediation})$ & F1 \\
+F0e & $\mathit{qualifying\_activity}(\mathit{administrative})$ & F1 \\
+F1a & $\mathit{permit\_activities}(A, K) \land \mathit{qualifying\_activity}(K) \rightarrow \mathit{has\_activity}(A)$ & F1 \\
+F1b & $\mathit{permit\_activities}(A, \mathit{other}) \rightarrow \mathit{has\_other}(A)$ & F1 \\
+F1c & $\mathit{has\_activity}(A) \land \neg\,\mathit{has\_other}(A) \rightarrow \mathit{filing\_only}(A)$ & F1 (filing-fee-only) \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Minor: base fee}} \\
+\addlinespace
+N1a & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{new\_units}(A, N) \land \mathit{mod\_units}(A, M) \land N \leq 1 \land M \leq 1 \rightarrow \mathit{small}(A)$ & N1 (small project) \\
+N1b & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{new\_units}(A, 0) \land \mathit{mod\_units}(A, M) \land M \leq 2 \rightarrow \mathit{small}(A)$ & N1 (small project) \\
+N2a & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{new\_units}(A, N) \land N > 1 \rightarrow \mathit{other}(A)$ & N2 (other project) \\
+N2b & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{new\_units}(A, N) \land \mathit{mod\_units}(A, M) \land N + M > 2 \rightarrow \mathit{other}(A)$ & N2 (other project) \\
+B1 & $\mathit{small}(A) \rightarrow \mathit{base\_fee}(A, 500)$ & N1 (fee) \\
+B2 & $\mathit{other}(A) \rightarrow \mathit{base\_fee}(A, 1000)$ & N2 (fee) \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Non-Major: supplemental fees}} \\
+\addlinespace
+SN1a & $\mathit{additional\_review}(A, \mathit{true}) \rightarrow \mathit{needs\_review}(A)$ & SN1 (siting) \\
+SN1b & $\mathit{complex\_facility}(A, \mathit{true}) \rightarrow \mathit{needs\_review}(A)$ & SN1 (complex) \\
+SN1c & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{needs\_review}(A) \rightarrow \mathit{supp\_fee}(A, 15000)$ & SN1 (fee) \\
+SN2 & $\mathit{schedule}(A, \mathit{minor}) \land \mathit{public}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 10000)$ & SN2 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Major / Synthetic Minor: base fee}} \\
+\addlinespace
+M1 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{new\_units}(A, 0) \land \mathit{mod\_units}(A, M) \land M \geq 1 \rightarrow \mathit{base\_fee}(A, \min(2000 + 1000 \times (M - 1),\ 5000))$ & M1 \\
+M2 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{new\_units}(A, N) \land \mathit{mod\_units}(A, M) \land N \geq 1 \rightarrow \mathit{base\_fee}(A, \min(4000 + 1000 \times (N + M - 1),\ 10000))$ & M2 \\
+\midrule
+
+\multicolumn{3}{@{}l}{\textit{Major / Synthetic Minor: supplemental fees}} \\
+\addlinespace
+MS1 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{net\_pollutants}(A, P) \rightarrow \mathit{supp\_fee}(A, 3000 \times P)$ & MS1 \\
+MS2a & $\mathit{additional\_review}(A, \mathit{true}) \rightarrow \mathit{needs\_review}(A)$ & MS2 (siting) \\
+MS2b & $\mathit{complex\_facility}(A, \mathit{true}) \rightarrow \mathit{needs\_review}(A)$ & MS2 (complex) \\
+MS2c & $\mathit{schedule}(A, \mathit{major}) \land \mathit{needs\_review}(A) \rightarrow \mathit{supp\_fee}(A, 25000)$ & MS2 (fee) \\
+MS3 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{new\_psd}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 12000)$ & MS3 \\
+MS4 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{mod\_psd}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 6000)$ & MS4 \\
+MS5 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{new\_nsr}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 20000)$ & MS5 \\
+MS6 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{mod\_nsr}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 12000)$ & MS6 \\
+MS7 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{mact\_units}(A, N) \rightarrow \mathit{supp\_fee}(A, 5000 \times N)$ & MS7 \\
+MS8 & $\mathit{schedule}(A, \mathit{major}) \land \mathit{public}(A, \mathit{true}) \rightarrow \mathit{supp\_fee}(A, 10000)$ & MS8 \\
+
+\end{longtable}
+}
+
+\begin{homeworkSection}{Totals}
+\begin{description}
+\item[T1 (Filing-Fee Override)]
+\[
+  \mathit{filing\_only}(A) \rightarrow \mathit{schedule\_fee}(A, 500)
+\]
+\item[T2 (Non-Major Total)]
+\[
+  \begin{array}{@{}l@{}}
+  \neg\,\mathit{filing\_only}(A) \land \mathit{schedule}(A, \mathit{minor}) \land \mathit{base\_fee}(A, B) \\
+  \quad \land\ S = \sum\{X \mid \mathit{supp\_fee}(A, X)\} \land F = B + S
+  \rightarrow \mathit{schedule\_fee}(A, F)
+  \end{array}
+\]
+\item[T3 (Major Total)]
+\[
+  \begin{array}{@{}l@{}}
+  \neg\,\mathit{filing\_only}(A) \land \mathit{schedule}(A, \mathit{major}) \land \mathit{base\_fee}(A, B) \\
+  \quad \land\ S = \sum\{X \mid \mathit{supp\_fee}(A, X)\} \land F = B + S
+  \rightarrow \mathit{schedule\_fee}(A, F)
+  \end{array}
+\]
+\item[T4 (Agency-Error total)]
+\[
+  \mathit{applicant\_status}(A, \mathit{correction}) \rightarrow \mathit{total\_fee}(A, 0)
+\]
+\item[T5 (Grand Total)]
+\[
+  \begin{array}{@{}l@{}}
+  \neg\,\mathit{applicant\_status}(A, \mathit{correction}) \land \mathit{entry\_fee}(A, E) \\
+  \quad \land\ \mathit{schedule\_fee}(A, F) \land T = E + F
+  \rightarrow \mathit{total\_fee}(A, T)
+  \end{array}
+\]
+\end{description}
+\end{homeworkSection}
+
+\end{homeworkProblem}
+
+%----------------------------------------------------------------------------------------
+%	SECTION 5: OPEN QUESTIONS AND ASSUMPTIONS
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+%	ACKNOWLEDGMENTS
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+
+\end{document}
