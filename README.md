@@ -57,12 +57,7 @@ and run the query in the query box:
 
 (This example returns `T = 500`.)
 
-Locally:
-
-```
-swipl agent.pl
-?- total_fee(app1, T).
-```
+Canonical exapmles can be found in canon_tests.pl. 
 
 ### Input predicates
 
