@@ -1,5 +1,5 @@
 %% ============================================================================
-%% 5 BENCHMARK TEST APPLICATIONS (Paste at bottom of agent.pl in SWISH)
+%% 5 DIADNOSTIC (DEMO) TEST APPLICATIONS (Paste at bottom of agent.pl in SWISH)
 %% ============================================================================
 
 % --- Test 1: Agency Correction Override (Expected Total = $0) ---
