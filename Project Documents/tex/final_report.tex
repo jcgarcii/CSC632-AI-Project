@@ -1,0 +1,476 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Pay Up: Air Construction Permit Fee Determination using a Knowledge-Based Agent\\
+\thanks{CSC 632: AI - Final Project}
+}
+
+\author{\IEEEauthorblockN{Jose Carlos Garcia-Alvarado}
+\IEEEauthorblockA{\textit{CSC 632: AI} \\
+\textit{Dr. Rahimi} \\
+\textit{University of Southern Mississippi}\\
+jose.c.garcia@usm.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Facilities are required to pay the Illinois Environmental Protection Agency (Illinois EPA) for any construction or modification of air emission units or pollution control devices within the State of Illinois. Current methods for construction permit fee determination are inconsistent and final amounts vary between staff members and facilities. This project develops two knowledge-based agents using first-order logic (FOL) and Horn clauses to consistently determine total fees for construction permits across major, synthetic minor, and non-major sources. Additional clauses are in place for facilities subject to Prevention of Significant Deterioration (PSD), New Source Review (NSR), and Maximum Achievable Control Technology (MACT). A forward-chaining agent and a backward-chaining agent were developed using Python and Prolog, respectively. The input predicates and rules for the two agents were vetted by agency staff. Both backward and forward-chaining agents produced consistent fee determination amounts across a randomly-generated test suite with targeted edge cases. The backward-chaining agent is currently in review for adoption by the Illinois EPA, with preliminary use by staff already in place. At agency request, operating fee determination is also being developed. 
+\end{abstract}
+
+\begin{IEEEkeywords}
+environmental permitting, fee determination, knowledge-based agents, Prolog
+\end{IEEEkeywords}
+
+\section{Introduction}
+Most, if not all, processes at commercial and industrial facilities produce air pollution, and many of these processes rely on air pollution control devices to curtail their emissions. Industry in Illinois is no different. As part of its mission to enforce federal and state regulations, the Illinois EPA regularly interacts with facilities regarding their operations, including oversight of the construction and modification of emission sources and pollution control devices within the state. 
+
+Before construction or modification begins, a facility must submit a construction permit application along with the applicable fees. The facility calculates the amount owed, and Permit Section staff then confirm the total. Discrepancies between the two amounts are common, and different members of the Permit Section may reach different totals for the same application. This creates friction in what should be an automated process. Permit review is not the only path to a fee determination. When a facility constructs or modifies without first submitting an application, the Compliance Section determines the fees that were avoided and collects them on behalf of the State. These determinations also vary from one staff member to another, and expected and collected amounts have differed even when the Permit Section assisted, leading to confusing and convoluted communication with the public and the state's corporate citizens. 
+
+This project addresses the problem with two knowledge-based agents that share a single rule base. Using the Illinois EPA's publicly posted web-based fee schedule \cite{feeschedule} and its Form 197-FEE \cite{form197fee}, a knowledge base was formulated from base, supplemental, regulation-aware, filing fee, and administrative predicates and rules. Facilities fall into three primary types: major, synthetic minor (SM), and non-major. SM facilities have voluntarily accepted more stringent limitations to avoid certain major-source requirements such as New Source Review (NSR), Prevention of Significant Deterioration (PSD), and Maximum Achievable Control Technology (MACT), and are subject to the same fee schedule as major sources. Notably, the two fee documents are not consistent as Form 197-FEE included several fees that do not appear on the web-based schedule. The input predicates and base rules were therefore developed first and cross-referenced with agency staff for consistency with expectations and policy. This review showed that staff also apply several unwritten rules beyond the written policies, as well as regulatory nuance such as 35 Ill. Adm. Code 201.146 \cite{iac201146}, which exempts certain sources from permit requirements. The knowledge base focuses primarily on construction permit fees, namely the fees owed when a facility constructs or modifies, or both, emission units or control devices. 
+
+The two knowledge-based agents, forward-chaining and backward-chaining agents, both derive fees using different approaches that mirror real-life fee determination. The forward-chaining agent mirrors how staff, or a facility, fill out the 197-FEE form in order to determine an amount due, while the backward-chaining agent reflects the commonly asked question of ``how much do I owe?'' given information about the facility and new application. The backward-chaining agent was developed first using the rules document, Attachment A, in Prolog and was tested using the online compiler SWISH \cite{swish}. The forward-chaining agent provided a challenge in Prolog, mostly due to this project being the first project we've done in Prolog, as such it uses Python. Additional information on the development of the two agents can be found in the Methods section.  
+
+\section{Formulation}
+
+This section describes the input predicates, rules, first-order logic (FOL), and Horn clauses used to build the knowledge-base for the two agents. Prior to any formulation, we first reviewed the source material from the Illinois EPA, the web-based fee schedule and Form 197-FEE. We then discuss the input predicates gathered from preparatory work, followed by rule formulation. This project was originally proposed with Prolog in mind, as a result, development was centered around the backward-chaining agent; however, several design choices were made deliberately with the forward-chaining agent in mind, as discussed in Section~\ref{Methods}. This section concludes with final fee calculations, which are expressed in Prolog syntax because pure Horn clauses do not posses the ability for arithmetic expressions. 
+
+\subsection{Background}
+
+To begin, we first examined the Illinois EPA web-based schedules. As available, staff at the Illinois EPA and facilities both refer to the schedules listed in Tables \ref{tab:major} and \ref{tab:nonmajor} based on their facility's emissions, a major (major or SM) or non-major. 
+\begin{table}[t]
+\caption{Major Source Fee Schedule (Illinois EPA web schedule)}
+\label{tab:major}
+\centering
+\footnotesize
+\begin{tabular}{p{2.5in} p{0.6in}}
+\toprule
+\textbf{Fee} & \textbf{Amount} \\
+\midrule
+\multicolumn{2}{l}{\emph{Base fees}} \\
+First emission unit, new & $\$4,000$ \\
+First emission unit, modified & $\$2,000$ \\
+Each additional new or modified unit & $\$1,000$ each \\
+Cap if any unit is new & $\$10,000$ \\
+Cap if only modified units & $\$5,000$ \\
+\midrule
+\multicolumn{2}{l}{\emph{Supplemental fees}} \\
+New major source (entry fee) & $\$5,000$ \\
+Local siting review, commercial or waste incinerator, commercial power generator, or complex source & $\$25,000$ \\
+Netting, per pollutant & $\$3,000$ \\
+New major source subject to PSD & $\$12,000$ \\
+Major modification subject to PSD & $\$6,000$ \\
+New major source subject to nonattainment NSR & $\$20,000$ \\
+Major modification subject to nonattainment NSR & $\$12,000$ \\
+MACT determination, per unit & $\$5,000$ \\
+Public hearing & $\$10,000$ \\
+\midrule
+Filing fee only (select permit activities) & $\$500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Non-Major Source Fee Schedule (Illinois EPA web schedule)}
+\label{tab:nonmajor}
+\centering
+\footnotesize
+\begin{tabular}{p{2.5in} p{0.6in}}
+\toprule
+\textbf{Fee} & \textbf{Amount} \\
+\midrule
+\multicolumn{2}{l}{\emph{Base fees}} \\
+Small project (at most one new unit, at most two modified units, or one new and one modified) & $\$500$ \\
+Other project (more than one new unit or more than two modified units) & \$1,000 \\
+\midrule
+\multicolumn{2}{l}{\emph{Supplemental fees}} \\
+New State source (entry fee) & $\$500$ \\
+Local siting review, commercial or waste incinerator, commercial power generator, or complex source & $\$15,000$ \\
+Transition from major to non-major & $\$4,000$ \\
+Public hearing & $\$10,000$ \\
+\midrule
+Filing fee only (select permit activities)& $\$500$ \\
+Agency-error correction & $\$0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Immediately, we notice that fees must be routed to the appropriate schedule depending on facility type. Additional nuance arises from entry fees, new sources (facilities are commonly called sources, short for emission sources), transitions from major to non-major, and other regulations a facility may be subject to. We also note that the agency caps the fees it can charge for a given number of new or modified units. As expected, facilities subject to stringent requirements such as PSD, NSR, or MACT owe significantly higher fees before construction can proceed, which is consistent with how such applications are handled internally. For example, a source subject to nonattainment NSR is located in a nonattainment area, meaning that concentrations of a pollutant in that area exceed the National Ambient Air Quality Standards (NAAQS) set by the United States Environmental Protection Agency (USEPA). Attainment is assessed pollutant by pollutant. In Illinois, the Chicago and St. Louis metropolitan areas are in nonattainment for several criteria pollutants \cite{epa_greenbook_il}. Such stringent regulations require additional agency work, from air quality modeling to public comment periods, which the higher fees reflect. 
+
+\subsection{Two Sources of Truth}
+
+The current fee determination process at the Illinois EPA typically follows the same path: staff first review the fee schedule website to determine if the applicable fee is plainly stated. If the fee is not readily available, staff then use Form 197-FEE to determine the total amount. The form is a dynamic PDF file that one can fill out using Adobe Acrobat, with the idea that the total amount can be derived once all required sections have been filled out. We decided to use this form as a reference implementation, as this form is what is commonly distributed to sources when they are unsure of how much they would owe for a proposed project. 
+
+As the form contains scripted calculations for fee determination, we decided to extract the underlying logic and code to assess what currently exists. Further, since complaints are commonplace regarding the fee accuracy, we also wanted to determine whether the fee schedule website is consistent with the distributed material. We have already established that final fee amounts hard with sources frequently differ dependent on who performed the determination. However, is the source of this variation caused by a not-so-friendly form? Inconsistency with the website? Or is the form itself a source of inaccuracy? 
+
+The extracted logic, with specificity of line origin, from Form 197-FEE is listed in Table \ref{tab:formrules}. A graphical representation was also produced in Figure \ref{197flow}.
+
+\begin{table*}[t]
+\caption{Fee Logic Encoded in Form 197-FEE (Rev.\ 1/2025)}
+\label{tab:formrules}
+\centering
+\footnotesize
+\begin{tabular}{p{0.45in} p{4.3in} p{1.1in} p{1.0in}}
+\toprule
+\textbf{Line} & \textbf{Condition} & \textbf{Amount} & \textbf{Next} \\
+\midrule
+\multicolumn{4}{l}{\emph{Section 1: Status of source (item 7, one box)}} \\
+7 & Existing source, no status change, or change between synthetic minor and major & $\$0$ & Section 2 \\
+7 & Existing non-major source becoming synthetic minor or major & $\$5,000$ & Section 4 \\
+7 & New major or synthetic minor source & $\$5,000$ & Section 4 \\
+7 & New non-major source & $\$500$ & Section 3 \\
+7 & Agency error: timely correction request, within the Pollution Control Board appeal deadline & $\$0$ & Section 5 \\
+\midrule
+\multicolumn{4}{l}{\emph{Section 2: Special case filing fee}} \\
+8 & Application addresses only: control device addition or replacement, pilot project or trial burn, land remediation, emission testing methodology or timing revision, or minor administrative change & $\$500$ & Section 5 \\
+\midrule
+\multicolumn{4}{l}{\emph{Section 3: Non-major sources}} \\
+9 & Single new unit, or no more than two modified units & $\$500$ & \\
+10 & More than one new unit, or more than two modified units & $\$1,000$ & \\
+11 & Local siting review, commercial or waste incinerator, commercial power generator, or complex source & $\$15,000$ & \\
+12 & Public hearing held & $\$10,000$ & \\
+13 & Section 3 subtotal: lines 9 through 12 & Sum & Page 1 \\
+\midrule
+\multicolumn{4}{l}{\emph{Section 4: Major or synthetic minor sources}} \\
+14--16 & Modified units only: $\$2,000$ first unit plus \$1,000 per additional unit & Lesser of sum or $\$5,000$ & \\
+17--19 & New and/or modified units: $\$4,000$ first new unit plus \$1,000 per additional unit & Lesser of sum or $\$10,000$ & \\
+20 & Netting or contemporaneous decrease, per pollutant & \$3,000 each & \\
+21 & Local siting review, commercial or waste incinerator, commercial power generator, or complex source & $\$25,000$ & \\
+22 & New major source subject to PSD & $\$12,000$ & \\
+23 & Major modification subject to PSD & $\$6,000$ & \\
+24 & New major source subject to nonattainment NSR & $\$20,000$ & \\
+25 & Major modification subject to nonattainment NSR & $\$12,000$ & \\
+26 & MACT determination, when not subject to BACT or LAER & $\$5,000$ per unit & \\
+27 & Public hearing held & $\$10,000$ & \\
+28 & Section 4 subtotal: line 16, plus lines 19 through 27 & Sum & Page 1 \\
+\midrule
+ & Grand total: Section 1 subtotal plus the Section 2, 3, or 4 subtotal & Sum & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{fig1.png}
+\caption{Form 197-FEE Logic Flow}
+\label{197flow}
+\end{figure}
+
+\subsection{Consolidation of Source Material}
+
+To finalize our knowledge-base for our models, we first needed to review what deviations, if any, existed between our two sources of information. Additionally, to ensure consistency with what is best practice at the agency for fee determination, we consulted with agency staff. Notably nine different staff members took our survey, interacting with the flow diagram and fee amounts, adding in commentary into relevant Illinois state's statures and regulations. There was particular interest from leadership, with providing edge cases for us to examine the existing logic. We consolidate the differences between our sources in Table \ref{tab:differences}. 
+
+\begin{table}[t]
+\caption{Differences Between Form 197-FEE and the Web Schedule}
+\label{tab:differences}
+\centering
+\footnotesize
+\begin{tabular}{p{0.75in} p{1.15in} p{1.1in}}
+\toprule
+\textbf{Item} & \textbf{Form 197-FEE} & \textbf{Web schedule} \\
+\midrule
+Major to non-major transition & No line or category & \$4,000 supplemental fee \\
+Existing non-major becoming SM or major & Separate \$5,000 entry fee & Listed only as ``New major source'' \\
+One new plus one modified unit & Not clearly covered by line 9 or 10 & Small project, \$500 \\
+Netting & Pollutants relying on netting to avoid PSD or nonattainment NSR & Any pollutant relying on a contemporaneous decrease \\
+Agency-error correction & Category for any source & Listed under non-major only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Once we consolidated our differences, we consulted once again with agency staff to finalize how we are to treat the differences. We additionally found out that the Form 197-FEE is considered the truth, with the website page considered ``at a glance'' resource by leadership. Additionally, in instances when the form contains information that the website does not, such as in the case where a non-major source transitions to a major source, it clarifies the intention of the website for the underlying regulation, such as in 415 ILCS 5/9.12 \cite{ilcs912}. 
+
+It should be noted, however, that the form itself also has a discrepancy in that it has a gap in how ``small projects'' are defined. As a result, which is soon to be on an upcoming revision of the form, it was determined that the website iteration is the correct one. 
+
+\subsection{Rules}
+
+We placed all rules, FOL, Horn clauses, and tabular logic can be found in Attachment A for easier reading comprehension, however, condensed versions of these tables are included in this document. 
+
+\texttt{Predicates}: With our source material consolidated, we now define our rules and logic for our knowledge-base. For inputs, we define several predicates that best represent the classes. of each can be found in Table \ref{tab:predicates}. 
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Input predicates supplied for each application \texttt{A}.}
+\label{tab:predicates}
+\begin{tabular}{@{}p{1.6in}p{1.9in}p{3.2in}@{}}
+\toprule
+\textbf{Predicate} & \textbf{Values} & \textbf{Meaning} \\
+\midrule
+\texttt{applicant\_status(A, S)} & \texttt{S} $\in$ \{\texttt{existing}, \texttt{existing\_to\_major}, \texttt{new\_major}, \texttt{new\_minor}, \texttt{correction}\} & \texttt{A} falls under Section 1 category \texttt{S} of the form \\
+\addlinespace
+\texttt{class(A, C)} & \texttt{C} $\in$ \{\texttt{major}, \texttt{minor}\} & Class of the existing facility; applies to existing applicants only \\
+\addlinespace
+\texttt{new\_units(A, N)} & integer $N \geq 0$ & \texttt{A} proposes \texttt{N} new emission units \\
+\addlinespace
+\texttt{mod\_units(A, M)} & integer $M \geq 0$ & \texttt{A} proposes modifying \texttt{M} existing emission units \\
+\addlinespace
+\texttt{net\_pollutants(A, P)} & integer $P \geq 0$ & \texttt{P} pollutants rely on netting (a contemporaneous decrease) to avoid PSD or nonattainment NSR review \\
+\addlinespace
+\texttt{mact\_units(A, N)} & integer $N \geq 0$ & \texttt{N} new emission units for which a MACT determination is required or requested \\
+\addlinespace
+\texttt{permit\_activities(A, K)} & \texttt{K} $\in$ \{\texttt{control\_device}, \texttt{pilot\_project}, \texttt{test\_revision}, \texttt{land\_remediation}, \texttt{administrative}, \texttt{other}\} & Permit activity \texttt{K} is involved; the first five qualify for the filing fee only, \texttt{other} does not \\
+\addlinespace
+\texttt{additional\_review(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & A unit needs siting review, or the facility is a commercial, municipal, hazardous, or waste-tire incinerator or commercial power generator \\
+\addlinespace
+\texttt{complex\_facility(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & The agency previously deemed the facility ``complex'' \\
+\addlinespace
+\texttt{new\_psd(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & New major construction project subject to PSD \\
+\addlinespace
+\texttt{mod\_psd(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Major modification subject to PSD \\
+\addlinespace
+\texttt{new\_nsr(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & New major project in a nonattainment area, subject to NSR \\
+\addlinespace
+\texttt{mod\_nsr(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & Major modification in a nonattainment area, subject to NSR \\
+\addlinespace
+\texttt{public(A, T)} & \texttt{T} $\in$ \{\texttt{true}, \texttt{false}\} & A public hearing period is required \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\texttt{Rules}: We reiterate the consolidated rules from the previous sections hat will be used in our knowledge-base in Table \ref{tab:feerules}. 
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Fee Rules. Source: F = Form 197-FEE, W = Web Fee schedule.}
+\label{tab:feerules}
+\begin{tabular}{@{}p{0.5in}p{3.6in}p{1.9in}p{0.8in}@{}}
+\toprule
+\textbf{ID} & \textbf{Condition} & \textbf{Fee} & \textbf{Source} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Entry fee (by application status)}} \\
+\addlinespace
+E1 & \texttt{existing} & \$0 & F, W \\
+E2 & \texttt{existing\_to\_major} & \$5,000 & F \\
+E3 & \texttt{new\_major} & \$5,000 & F, W \\
+E4 & \texttt{new\_minor} & \$500 & F, W \\
+E5 & \texttt{correction} (agency error) & \$0 & F, W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Filing-fee-only override}} \\
+\addlinespace
+F1 & \texttt{permit\_activities(A, K)}: at least one \texttt{K}, and none is \texttt{other} & \$500 & F, W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Minor schedule: base fee}} \\
+\addlinespace
+N1 & $(N \leq 1 \wedge M \leq 1) \vee (N = 0 \wedge M \leq 2)$ & \$500 & F, W \\
+N2 & $N > 1 \vee N + M > 2$ & \$1,000 & F, W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Minor schedule: supplemental fees}} \\
+\addlinespace
+SN1 & \texttt{additional\_review(A, T1)} or \texttt{complex\_facility(A, T2)}, with $T1$ or $T2$ true & \$15,000 & F, W \\
+SN2 & \texttt{public(A, true)} & \$10,000 & F, W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Major / synthetic minor schedule: base fee}} \\
+\addlinespace
+M1 & $N = 0 \wedge M \geq 1$ & $\min(2{,}000 + 1{,}000(M - 1),\ 5{,}000)$ & F, W \\
+M2 & $N \geq 1$ & $\min(4{,}000 + 1{,}000(N + M - 1),\ 10{,}000)$ & F, W \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Major / synthetic minor schedule: supplemental fees}} \\
+\addlinespace
+MS1 & \texttt{net\_pollutants(A, P)} & $3{,}000 \times P$ & F, W \\
+MS2 & \texttt{additional\_review(A, T1)} or \texttt{complex\_facility(A, T2)}, with $T1$ or $T2$ true & \$25,000 & F, W \\
+MS3 & \texttt{new\_psd(A, true)} & \$12,000 & F, W \\
+MS4 & \texttt{mod\_psd(A, true)} & \$6,000 & F, W \\
+MS5 & \texttt{new\_nsr(A, true)} & \$20,000 & F, W \\
+MS6 & \texttt{mod\_nsr(A, true)} & \$12,000 & F, W \\
+MS7 & \texttt{mact\_units(A, N)} & $5{,}000 \times N$ & F, W \\
+MS8 & \texttt{public(A, true)} & \$10,000 & F, W \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\texttt{FOL}: Two of our rules could not be expressed as pure Horn clauses as they rely on bi-conditionals, negation, and arithmetic. As a result, these rules were written out as FOL in Table \ref{tab:nonhorn}.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{FOL Rules}
+\label{tab:nonhorn}
+\begin{tabular}{@{}p{1.1in}p{3.6in}p{2.2in}@{}}
+\toprule
+\textbf{Rule} & \textbf{Logic} & \textbf{Not Horn because} \\
+\midrule
+Filing-fee-only (F1) &
+$\begin{aligned}
+&\forall A\,\Big(\mathit{filing\_only}(A) \leftrightarrow \\
+&\quad (\exists K\; \mathit{permit\_activities}(A,K)) \\
+&\quad \land\, \neg\,\mathit{permit\_activities}(A,\mathit{other})\Big)
+\end{aligned}$ &
+Uses a biconditional ($\leftrightarrow$) and a negated condition ($\neg$).  \\
+\addlinespace
+Capped base fee (M1) &
+$\begin{aligned}
+&\forall A\,\forall M\,\big(\mathit{schedule}(A,\mathit{major}) \land \mathit{new\_units}(A,0) \\
+&\quad \land\, \mathit{mod\_units}(A,M) \land M \geq 1 \\
+&\quad \rightarrow \mathit{base\_fee}(A,\ \min(2000 + 1000(M-1),\ 5000))\big)
+\end{aligned}$ &
+Uses arithmetic ($+$, $\times$, $\geq$) and $\min$, none of which pure Horn logic defines. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\texttt{Horn clauses}: Full Horn clauses can be found in Section 4 to Attachment A, as there are far too many to list here. However, in Table \ref{tab:hornsummary}, we summarize the main categories of Horn clauses used. 
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Horn Clause Categories}
+\label{tab:hornsummary}
+\begin{tabular}{@{}p{0.8in}p{0.65in}p{1.65in}@{}}
+\toprule
+\textbf{Category} & \textbf{Clauses} & \textbf{Purpose} \\
+\midrule
+Routing & R1--R5 (5) & Maps application status and facility class to the Major or Minor schedule \\
+\addlinespace
+Entry fee & E1--E5 (5) & Maps application status to the entry fee \\
+\addlinespace
+Filing-fee-only & F0a--F0e, F1a--F1c (8) & Lists qualifying activities, then derives \texttt{filing\_only} using negation as failure \\
+\addlinespace
+Minor base fee & N1a--N2b, B1--B2 (6) & Classifies the project as small or other, then assigns \$500 or \$1,000 \\
+\addlinespace
+Minor supplements & SN1a--SN2 (4) & Siting or complex-facility review and public hearing fees \\
+\addlinespace
+Major base fee & M1--M2 (2) & Capped base fee from the new and modified unit counts, using arithmetic \\
+\addlinespace
+Major supplements & MS1--MS8 (10) & Netting, siting or complex-facility review, PSD, NSR, MACT, and public hearing fees \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{Totals}: Lastly, we compute our fee totals using arithmetic. Complete rules can be found in Section 5 to Attachment A. Table \ref{tab:totals} summarizes what each rule performs. 
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Total rules.}
+\label{tab:totals}
+\begin{tabular}{@{}p{0.35in}p{1.45in}p{1.5in}@{}}
+\toprule
+\textbf{ID} & \textbf{Condition} & \textbf{Result} \\
+\midrule
+T1 & Filing-fee-only application & Schedule fee is \$500 \\
+\addlinespace
+T2 & Not filing-fee-only, Minor schedule & Schedule fee is the base fee plus all supplemental fees \\
+\addlinespace
+T3 & Not filing-fee-only, Major schedule & Schedule fee is the base fee plus all supplemental fees \\
+\addlinespace
+T4 & Agency-error correction & Total fee is \$0 \\
+\addlinespace
+T5 & Not a correction & Total fee is the entry fee plus the schedule fee \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology} \label{Methods}
+
+\subsection{Agent Development}
+
+With Formulation completed, we find that our defined Horn clauses map directly to Prolog clauses. For the rules that we determined do not fit pure Horn logic, Prolog has arithmetic and negation as failure to incorporate them into our agent. It should be noted that we are not too familiar with Prolog; as a result, we turned to online resources \cite{cafiero2026horn, shah2015prolog} to understand syntax. Using Prolog, we defined our first agent: the backward-chaining agent. However, with the intended goal of comparing a backward-chaining agent to a forward-chaining counterpart, we opted to treat our backward-chaining agent as a black box. To achieve this, we declared the input predicates with Prolog's built-in \texttt{dynamic/1} \cite{swipl_dynamic}, such that each individual application's facts can be asserted prior to a query and retracted afterward without changing the underlying agent. This is ideal for a real-world deployment, as we would not want to store all information about every application within our model.
+
+Attempts to implement a forward-chaining agent in Prolog were unsuccessful, even when referencing standard rule-based Prolog architecture \cite{merritt1989forward}. For timing purposes, we opted to use Python, a staple in CSC 632. Our forward-chaining agent's control loop was modeled after the data-driven forward-chaining algorithms in Chapters 7 and 9 of Russell and Norvig and its official, posted examples \texttt{aima-python} \cite{aima, aimapython}. We implemented tiers that follow the order in which Form 197-FEE is filled out, beginning with routing, followed by entry fee, base fee, supplemental fees, and totals. The ``engine'' idea for this forward-chaining agent was derived from an earlier agency project developed by the author, in which we took a data-driven state-machine design, maintained an encapsulated state, and drove transitions through ordered stages.
+
+\section{Experiments and Results}
+\subsection{Canonical Testing}
+With our agents constructed, we approached agency staff once again to provide common use cases of the Form 197-FEE. Both Permit Section and Compliance Section provided several cases, with the most common ones listed under Table \ref{tab:canonical}. Further, each provided case were hand-derived to provide an ``expected'' value for our agents to check against. 
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Canonical test cases.}
+\label{tab:canonical}
+\begin{tabular}{@{}p{0.3in}p{3.2in}rrrl@{}}
+\toprule
+\textbf{\#} & \textbf{Scenario} & \textbf{Total fee} & \textbf{Inferences} & \textbf{Rules fired} & \textbf{Result} \\
+\midrule
+1 & Agency correction (error by Illinois EPA) & \$0 & 4 & 2 & Pass \\
+2 & Unpermitted new non-major source with one new unit & \$1,000 & 87 & 6 & Pass \\
+3 & Unpermitted modification by a PSD source (two modified units) & \$9,000 & 132 & 6 & Pass \\
+4 & New major source subject to NSR review & \$30,000 & 120 & 6 & Pass \\
+5 & New non-major project requiring siting review & \$16,000 & 89 & 8 & Pass \\
+6 & Control device only (existing non-major facility) & \$500 & 17 & 9 & Pass \\
+7 & Unpermitted waste-tire incinerator (new major source) & \$34,000 & 119 & 7 & Pass \\
+8 & MACT unit and public hearing at a complex major source & \$44,000 & 146 & 9 & Pass \\
+9 & Existing non-major: two modified units and one new unit & \$1,000 & 113 & 6 & Pass \\
+10 & Full-stack new major source: PSD and MACT, no exempt activity & \$33,000 & 128 & 8 & Pass \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\subsection{Random Testing}
+To further test our agents, we developed a randomized test-suite with optional targeted edge-cases. It was expected for both to agree as both agents share a common knowledge-based, however, there was initial uncertainty whether a forward-chained  agent not in Prolog would prove troublesome. The example presented in our presentation, n=300 with edge-cases, and seed=632, summary is found in Table \ref{tab:random}. 
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Randomized suite with edge-case focus ($n = 300$, seed 632).}
+\label{tab:random}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Measure} & \textbf{Value} \\
+\midrule
+Applications both agents agreed on & 300 / 300 \\
+Mismatches & 0 \\
+No total derived (both agents) & 8 \\
+Total fee range & \$0 to \$130,000 \\
+Mean total fee & \$23,183 \\
+\midrule
+Existing & 70 \\
+Existing to major & 56 \\
+New major & 57 \\
+New minor & 63 \\
+Correction & 54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results and Discussion}
+
+The canonical tests for the agents provided consistent outcomes for the staff serving as a proof of concept as the agents matched expected fees totals derived by the agency. As a result, a companion website was developed so that staff could interact with the backward-chaining agent. Presently, several different engineers across the Bureau of Air have been using the agent in addition to existing tools. As of the time of writing this report, the tool has positive reception with no issues reported. For the demonstration, both forward-chaining and backward-chaining agents were bundled into a truncated version of the website. Further information regarding the preliminary build of this tool can be found in Section~\ref{Code}. 
+
+Looking closer at the efficiency of the agents, for our worst-case canonical example, a complex major source with a MACT subject unit that requires a public hearing, we find that our backward-chaining agent used 146 inferences and our forward-chaining agent fired 9 rules. Because of the different platforms, a true comparison between the two would be difficult to reliably produce. 
+
+While a direct comparison between the two agents is not viable and outside of the scope of this project, existing work suggests that Prolog performs comparably to other mainstream languages, such as Python, for general tasks \cite{triska_prolog_efficiency}. In practice, Prolog's native unification and clause indexing may give it an advantage on logic-driven rule evaluation, though we did not directly test this. Prolog, in its implementation, compiles Horn clauses to abstract machine code, with native backtracking and indexing, rather than the iteration seen in our Python implementation of the forward-chaining agent.
+
+The randomized tests with edge cases also produced no mismatches, as both agents agreed on all 300 applications (same as presentation, found in Table \ref{tab:random}), as was expected since they share a common rule base. While the tests do not establish that the rules are correct, such as is the purpose of the canonical tests using staff-derived totals; they do show that the backward-chaining and forward-chaining implementations stay consistent with each other across a wide range of inputs, including boundary cases. A necessitation, due to the deferring underlying programming languages. 
+
+For further discussion, the knowledge-base itself was the most difficult portion of this project as we worked to consolidate the two sources of truth alongside agency staff. The back-and-forth, constant follow-ups (with permission from leadership), proved to be time consuming. 
+
+\section{Conclusion}
+
+This project developed two agents built-on a consolidated knowledge-base with the goal to provide consistent fee determination for construction permit applications. Canonical tests, with hand-derived values by staff, demonstrated that the agents were consistent with what was expected. Random generated tests demonstrated that both agents, despite one constructed in Prolog and another in Python, provide consistent fee amounts. Presently, the backward-chaining agent is currently deployed for staff to use and compare against amounts derived by existing measures, such as the Form 197-FEE document. Future work is currently planned to further expand the knowledge-base to take into consideration operating fees, including nuance from penalties introduced for the number of years fees were avoided. 
+
+\section{Code Base and Deployment} \label{Code}
+
+The rule base for this project was derived and stored, initially, on the agency's internal Gitlab environment in order to share the rules incrementally. Relevant code and documents have been uploaded to Github and can be accessed here: \url{https://github.com/jcgarcii/CSC632-AI-Project}. 
+
+For the demonstration, I showcased a primitive iteration of a website iteration of the tools. The website was scaffolded from previous work of mine, which its styles can be attributed from here: \url{https://github.com/jcgarcii/smat_tools}. Further, the public tool can be accessed at: \url{https://jcgarcii.github.io/smat_tools/} 
+
+Our forward-chaining agent implementation, as stated previously, were largely inspired by this course's book, namely Chapters 7 and 9 of Russell and Norvig, and its official examples \cite{aima, aimapython}. Additionally, the concept of an abstract engine came from an earlier independent agency project from 2025, \url{https://github.com/jcgarcii/Ordina}. The specific code example in question is included in this project's git repository. 
+
+\section*{Acknowledgment}
+
+Special thank you to the countless agency staff that assisted me on this project. This project came in during a very busy time in my PhD research and at my day job at the agency. Nevertheless, this course has taught me quite a bit and I am looking forward to seeing where my time here at Southern Miss takes me. 
+
+Further, I am looking forward to seeing how the public ultimately reacts to the agents once they are deployed as AI sentiments are usually negative from the public, at least in general, as the term AI commonly devolves conversations towards generative AI. 
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+
+\end{document}

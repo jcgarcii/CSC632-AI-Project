@@ -1,0 +1,8 @@
+Final Project Proposal
+I, Jose Carlos Garcia, will be working on this project individually. 
+
+I will be following option #7, I will build a Knowledge-Based Agent (FOL-based), for a project that is very relevant in my day-job at the Illinois EPA: fees. Typically, a facility is given a sheet to calculate how much it owes the agency for a permit transaction (i.e., building a new emission unit, or perhaps it is applying for a permit with higher emission limits and how that permit limit impacts its fees for new emission units), the agency confirms and the facility sends a check. This is a pain point, as the application of that sheet is not consistent and, as I have seen first hand, it is dependent on who reviews the sheet. 
+
+The fees will be based on the existing fee schedule on the Illinois EPA website, listed hereLinks to an external site.. It should be noted that t he fees are available to public. I am specifically interested in construction fee determination. 
+
+I will likely use a Horn Clause and Prolog approach here, for arithmetic purposes as fees are stackable to cover the backward chaining requirement. I will build a forward chainer as well to take a fee-based approach to compare against facility oriented driven queries.
